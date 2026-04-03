@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # 1. Base de Datos Central - ASFI (PostgreSQL)
+  asfi-db:
+    image: postgres:15
+    container_name: asfi-db
+    environment:
+      POSTGRES_USER: asfi_user
+      POSTGRES_PASSWORD: asfi_password
+      POSTGRES_DB: asfi_central
+    ports:
+      - "5432:5432"
+    volumes:
+      - asfi_data:/var/lib/postgresql/data
+
+  # 2. Bases de Datos Bancos SQL - Grupo PostgreSQL (3 Bancos)
+  banks-pg:
+    image: postgres:15
+    container_name: banks-pg
+    environment:
+      POSTGRES_USER: banks_user
+      POSTGRES_PASSWORD: banks_password
+      # El script seeder creará las 3 bases de datos (Ej. banco_1, banco_2, banco_3)
+      POSTGRES_DB: banks_pg_default
+    ports:
+      - "5433:5432"
+    volumes:
+      - banks_pg_data:/var/lib/postgresql/data
+
+  # 3. Bases de Datos Bancos SQL - Grupo MySQL (3 Bancos)
+  banks-mysql:
+    image: mysql:8.0
+    container_name: banks-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: banks_user
+      MYSQL_PASSWORD: banks_password
+      # El script seeder creará las 3 bases de datos
+      MYSQL_DATABASE: banks_mysql_default
+    ports:
+      - "3306:3306"
+    volumes:
+      - banks_mysql_data:/var/lib/mysql
+
+  # 4. Bases de Datos Bancos SQL - Grupo SQL Server (3 Bancos)
+  banks-sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: banks-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Banks_Password123!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - banks_sqlserver_data:/var/opt/mssql
+
+  # 5. Bases de Datos Bancos NoSQL - MongoDB (3 Bancos)
+  banks-mongo:
+    image: mongo:6.0
+    container_name: banks-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root_password
+    ports:
+      - "27017:27017"
+    volumes:
+      - banks_mongo_data:/data/db
+
+  # 6. Bases de Datos Bancos Grafos - Neo4j (2 Bancos)
+  banks-neo4j:
+    image: neo4j:5.12.0
+    container_name: banks-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/neo4j_password
+    ports:
+      - "7474:7474"   # HTTP
+      - "7687:7687"   # Bolt
+    volumes:
+      - banks_neo4j_data:/data
+
+
+volumes:
+  asfi_data:
+  banks_pg_data:
+  banks_mysql_data:
+  banks_sqlserver_data:
+  banks_mongo_data:
+  banks_neo4j_data:
